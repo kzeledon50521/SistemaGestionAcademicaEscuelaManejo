@@ -8,10 +8,7 @@
   <div class="form-grid">
     <label>
       Zona
-      <select [(ngModel)]="zona" (ngModelChange)="cambiarZona()" [disabled]="horario.idHorario !== 0">
-        <option value="">Seleccione una zona</option>
-        <option *ngFor="let item of zonas" [value]="item.nombre">{{ item.nombre }}</option>
-      </select>
+      <app-searchable-select [items]="zonas" valueField="nombre" labelField="nombre" [value]="zona" emptyValue="" [disabled]="horario.idHorario !== 0" (valueChange)="zona = $any($event); cambiarZona()" placeholder="Seleccione o busque una zona"></app-searchable-select>
     </label>
     <label>
       Instructor

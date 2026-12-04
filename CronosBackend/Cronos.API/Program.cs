@@ -24,6 +24,8 @@ builder.Services.AddScoped<AgendaService>(sp => new AgendaService(
 
 builder.Services.AddScoped<EvaluacionRepository>(_ => new EvaluacionRepository(connectionString));
 builder.Services.AddScoped<EvaluacionService>();
+builder.Services.AddScoped<ReporteRepository>(_ => new ReporteRepository(connectionString));
+builder.Services.AddScoped<ReporteService>();
 
 builder.Services.AddCors(options =>
 {

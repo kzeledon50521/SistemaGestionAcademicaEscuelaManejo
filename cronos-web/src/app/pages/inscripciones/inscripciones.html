@@ -29,13 +29,7 @@
 
     <label>
       Curso o paquete
-      <select [(ngModel)]="inscripcion.idCursoPaquete">
-        <option [ngValue]="0">Seleccione un curso</option>
-
-        <option *ngFor="let curso of cursosDisponibles" [ngValue]="curso.idCursoPaquete">
-          {{ curso.nombre }}
-        </option>
-      </select>
+      <app-searchable-select [items]="cursos" [soloActivos]="true" valueField="idCursoPaquete" labelField="nombre" [value]="inscripcion.idCursoPaquete" (valueChange)="inscripcion.idCursoPaquete = $any($event)" placeholder="Seleccione o busque un curso o paquete"></app-searchable-select>
     </label>
 
     <label>

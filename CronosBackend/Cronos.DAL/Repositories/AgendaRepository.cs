@@ -57,6 +57,24 @@ namespace Cronos.DAL.Repositories
                 parametros, commandType: CommandType.StoredProcedure);
         }
 
+        public async Task ReprogramarSesion(int idSesion, int idHorarioDestino, DateOnly? fechaDestino, TimeOnly? horaDestino)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            try
+            {
+                await connection.ExecuteAsync("dbo.sp_Sesion_Reprogramar", new {
+                    IdSesion = idSesion,
+                    IdHorarioDestino = idHorarioDestino > 0 ? (int?)idHorarioDestino : null,
+                    FechaDestino = fechaDestino?.ToDateTime(TimeOnly.MinValue),
+                    HoraDestino = horaDestino?.ToTimeSpan()
+                }, commandType: CommandType.StoredProcedure);
+            }
+            catch (SqlException ex) when (ex.Number >= 51101 && ex.Number <= 51117)
+            {
+                throw new InvalidOperationException(ex.Message, ex);
+            }
+        }
+
         public async Task CancelarSesion(int idSesion, int idAprendiz)
         {
             using var connection = new SqlConnection(_connectionString);

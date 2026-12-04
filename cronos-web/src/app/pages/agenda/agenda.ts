@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, DestroyRef, HostListener, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { SearchableSelect } from '../../shared/searchable-select/searchable-select';
 import { Aprendiz } from '../../models/aprendiz.model';
 import { HorarioDisponible, InstructorAgenda, Zona } from '../../models/agenda.model';
 import { AgendaService } from '../../services/agenda.service';
@@ -9,7 +10,7 @@ import { AprendizService } from '../../services/aprendiz.service';
 
 @Component({
   selector: 'app-agenda',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SearchableSelect],
   templateUrl: './agenda.html',
   styleUrl: './agenda.scss',
 })

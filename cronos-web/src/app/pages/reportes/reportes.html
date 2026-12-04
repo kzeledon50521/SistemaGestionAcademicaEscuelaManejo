@@ -1,96 +1,55 @@
-<div class="page-header">
-  <h2>Reportes</h2>
-  <p>Generación de reportes de seguimiento y desempeño por aprendiz, instructor o curso.</p>
-</div>
-
+<div class="page-header"><h2>Reportes</h2><p>Generación de reportes de seguimiento y desempeño por aprendiz, instructor o curso.</p></div>
 <div class="panel">
   <h3>Filtros del reporte</h3>
-
   <div class="form-grid">
-    <label>
-      Tipo de reporte
-      <select>
-        <option>Seguimiento por aprendiz</option>
-        <option>Desempeño por instructor</option>
-        <option>Reporte por curso</option>
-        <option>Evaluaciones realizadas</option>
+    <label>Tipo de reporte
+      <select [(ngModel)]="tipo" (ngModelChange)="cambiarTipo()" placeholder="Tipo de reporte">
+        <option *ngFor="let t of tipos" [value]="t.valor">{{ t.etiqueta }}</option>
       </select>
     </label>
-
-    <label>
-      Fecha inicial
-      <input type="date">
+    <label>Curso / Paquete
+      <app-searchable-select [items]="cursos" valueField="idCursoPaquete" labelField="nombre" [value]="idCursoPaquete"
+        (valueChange)="idCursoPaquete = +$any($event); invalidar()" placeholder="Curso / Paquete (todos)"></app-searchable-select>
     </label>
-
-    <label>
-      Fecha final
-      <input type="date">
+    <label>Instructor
+      <app-searchable-select [items]="instructores" valueField="idInstructor" labelField="nombreCompleto" [value]="idInstructor"
+        [disabled]="tipo === 'curso'" (valueChange)="idInstructor = +$any($event); invalidar()" placeholder="Instructor (todos)"></app-searchable-select>
     </label>
+    <label>Fecha inicial <input type="date" [(ngModel)]="fechaInicio" (ngModelChange)="invalidar()" placeholder="Fecha inicial"></label>
+    <label>Fecha final <input type="date" [(ngModel)]="fechaFin" (ngModelChange)="invalidar()" placeholder="Fecha final"></label>
   </div>
-
+  <p class="nota" *ngIf="tipo === 'curso'">El reporte por curso no admite filtro de instructor porque no existe una relación directa entre ambos.</p>
   <div class="actions">
-    <button>Generar reporte</button>
-    <button class="secondary">Exportar PDF</button>
-    <button class="secondary">Exportar Excel</button>
+    <button type="button" (click)="generar()" [disabled]="consultando || exportando">{{ consultando ? 'Generando...' : 'Generar reporte' }}</button>
+    <button type="button" class="secondary" (click)="exportarPDF()" [disabled]="!generado || !resultadosFiltrados.length || exportando">Exportar PDF</button>
+    <button type="button" class="secondary" (click)="exportarExcel()" [disabled]="!generado || !resultadosFiltrados.length || exportando">Exportar Excel</button>
   </div>
+  <p class="mensaje-error" *ngIf="error" role="alert">{{ error }}</p>
 </div>
-
 <div class="panel">
   <h3>Resultado del reporte</h3>
-
-  <table>
-    <thead>
-      <tr>
-        <th (click)="ordenar('elemento')">Elemento ↕</th>
-        <th (click)="ordenar('detalle')">Detalle ↕</th>
-        <th (click)="ordenar('promedio')">Promedio ↕</th>
-        <th (click)="ordenar('estado')">Estado ↕</th>
-        <th (click)="ordenar('observacion')">Observación ↕</th>
-      </tr>
-
-      <tr class="filter-row">
-        <th><input [(ngModel)]="filtros.elemento" (ngModelChange)="paginaActual = 1" placeholder="Filtrar"></th>
-        <th><input [(ngModel)]="filtros.detalle" (ngModelChange)="paginaActual = 1" placeholder="Filtrar"></th>
-        <th><input [(ngModel)]="filtros.promedio" (ngModelChange)="paginaActual = 1" placeholder="Filtrar"></th>
-        <th><input [(ngModel)]="filtros.estado" (ngModelChange)="paginaActual = 1" placeholder="Filtrar"></th>
-        <th><input [(ngModel)]="filtros.observacion" (ngModelChange)="paginaActual = 1" placeholder="Filtrar"></th>
-      </tr>
-    </thead>
-
-    <tbody>
-      <tr *ngFor="let item of resultadosPaginados">
-        <td>{{ item.elemento }}</td>
-        <td>{{ item.detalle }}</td>
-        <td>{{ item.promedio }}</td>
-        <td>
-          <span class="badge"
-            [class.active]="item.estado === 'Adecuado'"
-            [class.pending]="item.estado === 'En proceso'">
-            {{ item.estado }}
-          </span>
-        </td>
-        <td>{{ item.observacion }}</td>
-      </tr>
-
-      <tr *ngIf="resultadosFiltrados.length === 0">
-        <td colspan="5">No se encontraron resultados.</td>
-      </tr>
-    </tbody>
-  </table>
-
+  <div class="tabla-scroll"><table><thead><tr>
+    <th (click)="ordenar('elemento')">Elemento ↕</th><th (click)="ordenar('detalle')">Detalle ↕</th>
+    <th (click)="ordenar('promedio')">Promedio ↕</th><th (click)="ordenar('estado')">Estado ↕</th>
+    <th (click)="ordenar('observacion')">Observación ↕</th>
+  </tr><tr class="filter-row">
+    <th><input [(ngModel)]="filtros.elemento" (ngModelChange)="paginaActual=1" placeholder="Filtrar elemento"></th>
+    <th><input [(ngModel)]="filtros.detalle" (ngModelChange)="paginaActual=1" placeholder="Filtrar detalle"></th>
+    <th><input [(ngModel)]="filtros.promedio" (ngModelChange)="paginaActual=1" placeholder="Filtrar promedio"></th>
+    <th><input [(ngModel)]="filtros.estado" (ngModelChange)="paginaActual=1" placeholder="Filtrar estado"></th>
+    <th><input [(ngModel)]="filtros.observacion" (ngModelChange)="paginaActual=1" placeholder="Filtrar observación"></th>
+  </tr></thead><tbody>
+    <tr *ngFor="let item of resultadosPaginados">
+      <td>{{ item.elemento }}</td><td>{{ item.detalle }}</td><td>{{ item.promedio ?? '—' }}</td>
+      <td><span class="badge" [class.active]="item.estado === 'Adecuado'" [class.pending]="item.estado === 'En proceso'">{{ item.estado }}</span></td>
+      <td>{{ item.observacion }}</td>
+    </tr>
+    <tr *ngIf="generado && resultadosFiltrados.length === 0"><td colspan="5">No hay información disponible para los criterios seleccionados.</td></tr>
+    <tr *ngIf="!generado"><td colspan="5">Seleccione los filtros y pulse «Generar reporte».</td></tr>
+  </tbody></table></div>
   <div class="pagination" *ngIf="resultadosFiltrados.length > 0">
-    <button type="button" class="secondary"
-      (click)="paginaAnterior()"
-      [disabled]="paginaActual === 1">
-      Anterior
-    </button>
-
+    <button type="button" class="secondary" (click)="paginaAnterior()" [disabled]="paginaActual === 1">Anterior</button>
     <span>Página {{ paginaActual }} de {{ totalPaginas }}</span>
-
-    <button type="button" class="secondary"
-      (click)="paginaSiguiente()"
-      [disabled]="paginaActual === totalPaginas">
-      Siguiente
-    </button>
+    <button type="button" class="secondary" (click)="paginaSiguiente()" [disabled]="paginaActual === totalPaginas">Siguiente</button>
   </div>
 </div>

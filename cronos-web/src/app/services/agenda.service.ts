@@ -41,6 +41,10 @@ export class AgendaService {
     return this.http.post(`${this.apiUrl}/cancelar`, null, { params });
   }
 
+  reprogramarSesion(idSesion: number, fechaDestino: string, horaDestino: string): Observable<{ mensaje: string }> {
+    return this.http.put<{ mensaje: string }>(`${this.apiUrl}/reprogramar`, { idSesion, fechaDestino, horaDestino: `${horaDestino}:00` });
+  }
+
   obtenerAgendaInstructor(idInstructor: number, vista: 'semana' | 'mes', fecha: string): Observable<AgendaInstructor> {
     let params = new HttpParams().set('idInstructor', idInstructor).set('vista', vista);
     if (fecha) params = params.set('fecha', fecha);
