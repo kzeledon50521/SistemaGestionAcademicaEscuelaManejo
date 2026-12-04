@@ -22,6 +22,9 @@ builder.Services.AddScoped<AgendaService>(sp => new AgendaService(
     sp.GetRequiredService<AgendaRepository>(),
     builder.Configuration.GetValue("Agenda:HorasMinimasCancelacion", 24)));
 
+builder.Services.AddScoped<EvaluacionRepository>(_ => new EvaluacionRepository(connectionString));
+builder.Services.AddScoped<EvaluacionService>();
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Angular", policy => policy.WithOrigins("http://localhost:4200").AllowAnyHeader().AllowAnyMethod());
