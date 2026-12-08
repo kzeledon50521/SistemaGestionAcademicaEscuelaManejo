@@ -92,6 +92,7 @@
         <!-- <th (click)="ordenar('sesionesCompletadas')">Sesiones completadas ↕</th> -->
         <th (click)="ordenar('indicePreparacion')">Índice de preparación ↕</th>
         <th (click)="ordenar('estado')">Estado ↕</th>
+        <th (click)="ordenar('areasPendientes')">Áreas por reforzar ↕</th>
       </tr>
 
       <tr class="filter-row">
@@ -101,6 +102,7 @@
         <!-- <th><input [(ngModel)]="filtros.sesionesCompletadas" (ngModelChange)="paginaActual = 1" placeholder="Filtrar"></th> -->
         <th><input [(ngModel)]="filtros.indicePreparacion" (ngModelChange)="paginaActual = 1" placeholder="Filtrar"></th>
         <th><input [(ngModel)]="filtros.estado" (ngModelChange)="paginaActual = 1" placeholder="Filtrar"></th>
+        <th><input [(ngModel)]="filtros.areasPendientes" (ngModelChange)="paginaActual = 1" placeholder="Filtrar"></th>
       </tr>
     </thead>
 
@@ -112,11 +114,12 @@
         <!-- <td>{{ item.sesionesCompletadas }}</td> -->
         <td>{{ item.indicePreparacion !== null ? item.indicePreparacion + '%' : 'N/D' }}</td>
         <td>
-          <span class="badge" [class.active]="item.estado === 'Preparado'"
-            [class.pending]="item.estado === 'En proceso'">
+          <span class="badge" [class.active]="item.estado === 'Apto'"
+            [class.pending]="item.estado === 'No apto'">
             {{ item.estado || 'Pendiente' }}
           </span>
         </td>
+        <td>{{ item.areasPendientes || 'Ninguna' }}</td>
       </tr>
 
       <tr *ngIf="seguimientosFiltrados.length === 0">

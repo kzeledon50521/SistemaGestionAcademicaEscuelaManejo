@@ -42,7 +42,7 @@ namespace Cronos.DAL.Repositories
         {
             using var connection = new SqlConnection(_connectionString);
 
-            // Llamamos directamente al SP que acabas de crear
+            // Consulta el seguimiento de todos los aprendices
             return await connection.QueryAsync<EvaluacionSeguimientoDTO>(
                 "dbo.sp_Evaluacion_ObtenerSeguimientoAprendices",
                 commandType: CommandType.StoredProcedure

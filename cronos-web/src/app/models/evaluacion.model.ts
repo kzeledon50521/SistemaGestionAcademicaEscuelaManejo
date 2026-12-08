@@ -17,4 +17,5 @@ export interface SeguimientoAprendiz {
   sesionesCompletadas: number;
   indicePreparacion: number | null;
   estado: string | null;
+  areasPendientes: string | null;
 }

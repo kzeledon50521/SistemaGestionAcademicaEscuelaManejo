@@ -14,6 +14,7 @@ namespace Cronos.DTOs.Models
         public int SesionesCompletadas { get; set; }
         public decimal? IndicePreparacion { get; set; }
         public string? Estado { get; set; }
+        public string? AreasPendientes { get; set; }
      
     }
 }

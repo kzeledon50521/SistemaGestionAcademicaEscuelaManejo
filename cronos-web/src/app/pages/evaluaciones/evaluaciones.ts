@@ -41,7 +41,8 @@ export class Evaluaciones implements OnInit {
     promedio: '',
     sesionesCompletadas: '',
     indicePreparacion: '',
-    estado: ''
+    estado: '',
+    areasPendientes: ''
   };
 
   ordenCampo: keyof SeguimientoAprendiz | '' = '';
@@ -166,7 +167,8 @@ export class Evaluaciones implements OnInit {
       String(item.promedio).includes(this.filtros.promedio) &&
       String(item.sesionesCompletadas).includes(this.filtros.sesionesCompletadas) &&
       String(item.indicePreparacion ?? '').includes(this.filtros.indicePreparacion) &&
-      (item.estado ?? '').toLowerCase().includes(this.filtros.estado.toLowerCase())
+      (item.estado ?? '').toLowerCase().includes(this.filtros.estado.toLowerCase()) &&
+      (item.areasPendientes ?? 'Ninguna').toLowerCase().includes(this.filtros.areasPendientes.toLowerCase())
     );
 
     if (this.ordenCampo) {
