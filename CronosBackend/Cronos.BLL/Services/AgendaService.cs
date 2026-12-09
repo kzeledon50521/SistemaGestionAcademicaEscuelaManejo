@@ -27,6 +27,14 @@ namespace Cronos.BLL.Services
             return await _repository.ObtenerSesionesAprendiz(idAprendiz);
         }
 
+        public async Task ReprogramarSesion(int idSesion, int idHorarioDestino, DateOnly? fechaDestino, TimeOnly? horaDestino)
+        {
+            if (idSesion <= 0) throw new ArgumentException("Debe seleccionar una sesión válida.");
+            if (idHorarioDestino <= 0 && (!fechaDestino.HasValue || !horaDestino.HasValue))
+                throw new ArgumentException("Indique fecha y hora de destino.");
+            await _repository.ReprogramarSesion(idSesion, idHorarioDestino, fechaDestino, horaDestino);
+        }
+
         public async Task CancelarSesion(int idSesion, int idAprendiz)
         {
             if (idSesion <= 0)

@@ -80,6 +80,21 @@ namespace Cronos.DAL.Repositories
                 parametros);
         }
 
+        public async Task ReprogramarSesion(int idSesion, int idHorarioDestino, DateOnly? fechaDestino, TimeOnly? horaDestino)
+        {
+            using var connection = new NpgsqlConnection(_connectionString);
+            try
+            {
+                await connection.ExecuteScalarAsync<int>(
+                    "SELECT dbo.sp_sesion_reprogramar(@IdSesion, @IdHorarioDestino, CAST(@FechaDestino AS date), CAST(@HoraDestino AS time))",
+                    new { IdSesion = idSesion, IdHorarioDestino = idHorarioDestino, FechaDestino = fechaDestino?.ToDateTime(TimeOnly.MinValue), HoraDestino = horaDestino?.ToTimeSpan() });
+            }
+            catch (PostgresException ex) when (ex.SqlState == "P0001" || ex.SqlState == "23505")
+            {
+                throw new InvalidOperationException(ex.MessageText, ex);
+            }
+        }
+
         public async Task CancelarSesion(int idSesion, int idAprendiz)
         {
             using var connection = new NpgsqlConnection(_connectionString);

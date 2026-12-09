@@ -1,0 +1,7 @@
+:host { display: block; }
+.searchable-select { position: relative; }
+input { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+.searchable-options { position: absolute; top: calc(100% + 4px); left: 0; right: 0; max-height: 220px; overflow-y: auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; z-index: 20; box-shadow: 0 4px 12px #0002; }
+.searchable-options button { display: block; width: 100%; padding: 10px 12px; background: #fff; color: #374151; border: 0; text-align: left; font-weight: normal; cursor: pointer; }
+.searchable-options button:hover { background: #f1f5f9; }
+.searchable-options p { padding: 0 12px; color: #374151; font-weight: normal; }

@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, DestroyRef, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, HostListener, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { SearchableSelect } from '../../shared/searchable-select/searchable-select';
 import { AgendaInstructor as AgendaRespuesta, Sesion } from '../../models/agenda.model';
 import { Instructor } from '../../models/instructor.model';
 import { AgendaService } from '../../services/agenda.service';
@@ -14,7 +15,7 @@ interface DiaAgenda {
 
 @Component({
   selector: 'app-agenda-instructor',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SearchableSelect],
   templateUrl: './agenda-instructor.html',
   styleUrl: './agenda-instructor.scss',
 })
@@ -27,6 +28,12 @@ export class AgendaInstructor implements OnInit {
   dias: DiaAgenda[] = [];
   cargando = false;
   mensaje = '';
+  sesionEditar: Sesion | null = null;
+  fechaDestino = '';
+  horaDestino = '';
+  opcionesHora = Array.from({ length: 23 }, (_, i) => `${String(i + 1).padStart(2, '0')}:00`);
+  guardando = false;
+  errorEdicion = '';
   private solicitud = 0;
 
   constructor(
@@ -34,7 +41,7 @@ export class AgendaInstructor implements OnInit {
     private instructorService: InstructorService,
     private destroyRef: DestroyRef,
     private cdr: ChangeDetectorRef,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.instructorService
@@ -98,6 +105,47 @@ export class AgendaInstructor implements OnInit {
           if (solicitud !== this.solicitud) return;
           this.cargando = false;
           this.mensaje = error.error?.mensaje ?? 'No se pudo consultar la agenda.';
+          this.cdr.markForCheck();
+        },
+      });
+  }
+
+  get fechaMinima(): string { return this.hoy(); }
+
+  editar(sesion: Sesion): void {
+    this.cancelarEdicion();
+    this.sesionEditar = sesion;
+  }
+
+  @HostListener('document:keydown.escape')
+  cerrarModalConEscape(): void {
+    if (this.sesionEditar && !this.guardando) this.cancelarEdicion();
+  }
+
+  cancelarEdicion(): void {
+    this.sesionEditar = null;
+    this.fechaDestino = '';
+    this.horaDestino = '';
+    this.guardando = false;
+    this.errorEdicion = '';
+  }
+
+  guardarReprogramacion(): void {
+    if (!this.sesionEditar || !this.fechaDestino || !this.horaDestino || this.guardando) return;
+    this.guardando = true;
+    this.errorEdicion = '';
+    this.agendaService.reprogramarSesion(this.sesionEditar.idSesion, this.fechaDestino, this.horaDestino)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (resultado) => {
+          this.cancelarEdicion();
+          this.consultar();
+          this.mensaje = resultado.mensaje;
+          this.cdr.markForCheck();
+        },
+        error: (error) => {
+          this.guardando = false;
+          this.errorEdicion = error.error?.mensaje ?? 'No se pudo reprogramar la sesión.';
           this.cdr.markForCheck();
         },
       });

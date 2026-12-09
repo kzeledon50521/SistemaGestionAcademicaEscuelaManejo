@@ -1,0 +1,10 @@
+<div class="searchable-select" (click)="$event.stopPropagation()">
+  <input type="text" [ngModel]="texto" (ngModelChange)="escribir($event)" (focus)="enfocar()"
+    (keydown.escape)="cerrar()" (keydown.enter)="elegirPrimero($event)"
+    [placeholder]="placeholder" [disabled]="disabled" autocomplete="off" role="combobox"
+    aria-autocomplete="list" [attr.aria-expanded]="abierto">
+  <div class="searchable-options" *ngIf="abierto && !disabled">
+    <button type="button" *ngFor="let item of opcionesFiltradas" (click)="seleccionar(item)">{{ etiqueta(item) }}</button>
+    <p *ngIf="opcionesFiltradas.length === 0">No se encontraron resultados.</p>
+  </div>
+</div>

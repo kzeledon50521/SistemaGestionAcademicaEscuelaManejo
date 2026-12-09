@@ -120,6 +120,10 @@ td {
   margin-top: 16px;
 }
 
+.mensaje-error { color: #b91c1c; margin-top: 12px; }
+.nota { color: #6b7280; font-size: 13px; }
+.tabla-scroll { overflow-x: auto; }
+.actions button:disabled { opacity: .5; cursor: not-allowed; }
 .pagination button:disabled {
   opacity: 0.5;
   cursor: default;

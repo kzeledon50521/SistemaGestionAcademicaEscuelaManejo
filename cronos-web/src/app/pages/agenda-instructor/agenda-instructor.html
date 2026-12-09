@@ -7,16 +7,17 @@
   <div class="form-grid">
     <label>
       Instructor
-      <select [(ngModel)]="idInstructor" (ngModelChange)="consultar()">
-        <option [ngValue]="0">Seleccione un instructor</option>
-        <option *ngFor="let i of instructores" [ngValue]="i.idInstructor">{{ i.nombreCompleto }}</option>
-      </select>
+      <app-searchable-select [items]="instructores" valueField="idInstructor" labelField="nombreCompleto"
+        [value]="idInstructor" (valueChange)="idInstructor = $any($event); consultar()"
+        placeholder="Seleccione o busque un instructor"></app-searchable-select>
     </label>
   </div>
 
   <div class="actions toggle-vista">
-    <button type="button" class="secondary" [class.activo]="vista === 'semana'" (click)="cambiarVista('semana')">Semanal</button>
-    <button type="button" class="secondary" [class.activo]="vista === 'mes'" (click)="cambiarVista('mes')">Mensual</button>
+    <button type="button" class="secondary" [class.activo]="vista === 'semana'"
+      (click)="cambiarVista('semana')">Semanal</button>
+    <button type="button" class="secondary" [class.activo]="vista === 'mes'"
+      (click)="cambiarVista('mes')">Mensual</button>
   </div>
 
   <div class="actions" *ngIf="idInstructor">
@@ -43,6 +44,7 @@
             <th>Hora</th>
             <th>Aprendiz</th>
             <th>Zona</th>
+            <th>Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -50,9 +52,42 @@
             <td>{{ s.hora.substring(0, 5) }}</td>
             <td>{{ s.nombreAprendiz }}</td>
             <td>{{ s.zona }}</td>
+            <td><button type="button" class="action-button primary" *ngIf="s.estado === 'Agendada'"
+                (click)="editar(s)">Modificar</button></td>
           </tr>
         </tbody>
       </table>
     </div>
   </div>
+</div>
+
+<div class="agenda-modal-overlay" *ngIf="sesionEditar" (click)="!guardando && cancelarEdicion()">
+  <section class="panel agenda-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-agenda"
+    (click)="$event.stopPropagation()">
+    <div class="agenda-modal-header">
+      <h3 id="titulo-modal-agenda">Modificar sesión</h3>
+      <button type="button" class="agenda-modal-close" (click)="cancelarEdicion()" [disabled]="guardando"
+        aria-label="Cerrar ventana">×</button>
+    </div>
+    <p>Aprendiz: {{ sesionEditar.nombreAprendiz }} | Actual: {{ sesionEditar.fecha }} {{ sesionEditar.hora.substring(0,
+      5) }}</p>
+    <div class="form-grid">
+      <label>Nueva fecha
+        <input type="date" [(ngModel)]="fechaDestino" [min]="fechaMinima" placeholder="Nueva fecha"
+          [disabled]="guardando">
+      </label>
+      <label>Nuevo horario
+        <select [(ngModel)]="horaDestino" [disabled]="guardando">
+          <option value="">Seleccione nuevo horario</option>
+          <option *ngFor="let hora of opcionesHora" [value]="hora">{{ hora }}</option>
+        </select>
+      </label>
+    </div>
+    <p class="mensaje-error" *ngIf="errorEdicion" role="alert">{{ errorEdicion }}</p>
+    <div class="actions">
+      <button type="button" (click)="guardarReprogramacion()" [disabled]="guardando || !fechaDestino || !horaDestino">{{
+        guardando ? 'Guardando...' : 'Guardar cambios' }}</button>
+      <button type="button" class="secondary" (click)="cancelarEdicion()" [disabled]="guardando">Cancelar</button>
+    </div>
+  </section>
 </div>

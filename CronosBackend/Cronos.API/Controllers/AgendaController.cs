@@ -1,4 +1,5 @@
 using Cronos.BLL.Services;
+using Cronos.DTOs.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Cronos.API.Controllers
@@ -57,6 +58,19 @@ namespace Cronos.API.Controllers
             {
                 return BadRequest(new { mensaje = ex.Message });
             }
+        }
+
+        [HttpPut("reprogramar")]
+        public async Task<IActionResult> ReprogramarSesion([FromBody] ReprogramarSesionDTO solicitud)
+        {
+            try
+            {
+                await _service.ReprogramarSesion(solicitud.IdSesion, solicitud.IdHorarioDestino, solicitud.FechaDestino, solicitud.HoraDestino);
+                return Ok(new { mensaje = "Sesión reprogramada correctamente." });
+            }
+            catch (ArgumentException ex) { return BadRequest(new { mensaje = ex.Message }); }
+            catch (InvalidOperationException ex) { return BadRequest(new { mensaje = ex.Message }); }
+            catch (Exception) { return StatusCode(500, new { mensaje = "Error interno al reprogramar la sesión." }); }
         }
 
         [HttpPost("cancelar")]

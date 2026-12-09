@@ -7,10 +7,7 @@
   <div class="form-grid">
     <label>
       Aprendiz
-      <select [(ngModel)]="idAprendiz" (ngModelChange)="cambiarAprendiz()">
-        <option [ngValue]="0">Seleccione un aprendiz</option>
-        <option *ngFor="let a of aprendices" [ngValue]="a.idAprendiz">{{ a.nombreCompleto }}</option>
-      </select>
+      <app-searchable-select [items]="aprendices" valueField="idAprendiz" labelField="nombreCompleto" [value]="idAprendiz" (valueChange)="idAprendiz = $any($event); cambiarAprendiz()" placeholder="Seleccione o busque un aprendiz"></app-searchable-select>
     </label>
   </div>
 
