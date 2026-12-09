@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, HostListener } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { SearchableSelect } from '../../shared/searchable-select/searchable-select';
 import { Aprendiz } from '../../models/aprendiz.model';
 import { Curso } from '../../models/curso.model';
 import { Inscripcion } from '../../models/inscripcion.model';
@@ -10,7 +11,7 @@ import { InscripcionService } from '../../services/inscripcion.service';
 
 @Component({
   selector: 'app-inscripciones',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SearchableSelect],
   templateUrl: './inscripciones.html',
   styleUrl: './inscripciones.scss',
 })
